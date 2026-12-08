@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { updateLancamento, estornarLancamento, deleteLancamento } from "../actions";
 import { LancamentoForm } from "../LancamentoForm";
+import { CardNotaFiscal } from "./CardNotaFiscal";
 
 export default async function EditarLancamentoPage({
   params,
@@ -47,6 +48,7 @@ export default async function EditarLancamentoPage({
         <h1>{lancamento.descricao}</h1>
         <p>Editar lançamento.</p>
       </div>
+      {lancamento.tipo === "entrada" && <CardNotaFiscal lancamentoId={id} pago={lancamento.status === "pago"} />}
       <LancamentoForm
         action={updateLancamentoComId}
         clientes={clientes ?? []}

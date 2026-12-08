@@ -23,3 +23,8 @@ export function formatDate(value: string | Date) {
   const date = typeof value === "string" ? new Date(value) : value;
   return new Intl.DateTimeFormat("pt-BR").format(date);
 }
+
+/** Dia de um timestamp (com hora) no fuso de Brasília. */
+export function formatDiaBrasilia(iso: string) {
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
+}

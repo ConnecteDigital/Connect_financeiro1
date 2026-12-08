@@ -52,6 +52,20 @@ export default async function LancamentosPage({
 
   const { data: lancamentos, error, count } = resultado;
 
+  // nota fiscal das entradas desta página (no ambiente atual); sem as tabelas da nota, só não mostra
+  const idsEntrada = (lancamentos ?? []).filter((l) => l.tipo === "entrada").map((l) => l.id as string);
+  const { data: cfgNota } = await supabase.from("nfse_config").select("ambiente").maybeSingle();
+  const { data: notasPagina } =
+    cfgNota && idsEntrada.length
+      ? await supabase
+          .from("notas_fiscais")
+          .select("id, lancamento_id, numero")
+          .eq("ambiente", cfgNota.ambiente)
+          .eq("status", "emitida")
+          .in("lancamento_id", idsEntrada)
+      : { data: null };
+  const notaDe = new Map((notasPagina ?? []).map((n) => [n.lancamento_id as string, n as { id: string; numero: string | null }]));
+
   const categoriasFiltro =
     categorias?.map((c) => ({
       id: c.id,
@@ -109,6 +123,7 @@ export default async function LancamentosPage({
                     <th style={{ padding: ".4rem .5rem" }}>Categoria</th>
                     <th style={{ padding: ".4rem .5rem" }}>Conta</th>
                     <th style={{ padding: ".4rem .5rem" }}>Status</th>
+                    {cfgNota && <th style={{ padding: ".4rem .5rem" }}>NF</th>}
                     <th style={{ padding: ".4rem 0 .4rem .5rem", textAlign: "right" }}>Valor</th>
                   </tr>
                 </thead>
@@ -129,6 +144,19 @@ export default async function LancamentosPage({
                         {(l.contas as unknown as { nome: string } | null)?.nome ?? "—"}
                       </td>
                       <td style={{ padding: ".5rem" }}>{STATUS_LABEL[l.status_efetivo] ?? l.status_efetivo}</td>
+                      {cfgNota && (
+                        <td style={{ padding: ".5rem", whiteSpace: "nowrap" }}>
+                          {l.tipo !== "entrada" ? null : notaDe.get(l.id) ? (
+                            <Link href={`/dashboard/notas/${notaDe.get(l.id)!.id}`} style={{ color: "var(--positive)", fontWeight: 600 }}>
+                              Nº {notaDe.get(l.id)!.numero}
+                            </Link>
+                          ) : l.status_efetivo === "pago" ? (
+                            <Link href={`/dashboard/notas/emitir/${l.id}`} style={{ color: "var(--primary-dark)", fontWeight: 600 }}>
+                              Emitir
+                            </Link>
+                          ) : null}
+                        </td>
+                      )}
                       <td
                         style={{
                           padding: ".5rem 0 .5rem .5rem",

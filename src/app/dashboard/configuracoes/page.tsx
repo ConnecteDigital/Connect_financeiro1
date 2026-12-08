@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function ConfiguracoesPage() {
@@ -16,6 +18,19 @@ export default async function ConfiguracoesPage() {
         <h1>Configurações</h1>
         <p>Categorias, grupos contábeis e centros de custo.</p>
       </div>
+
+      <Link
+        href="/dashboard/configuracoes/nota-fiscal"
+        className="card"
+        style={{ display: "flex", alignItems: "center", gap: ".8rem", textDecoration: "none", color: "inherit", marginBottom: "1rem", maxWidth: "40rem" }}
+      >
+        <FileText size={20} color="var(--primary-dark)" />
+        <span style={{ flex: 1 }}>
+          <b style={{ display: "block", fontSize: ".95rem" }}>Nota fiscal</b>
+          <span style={{ fontSize: ".82rem", color: "var(--foreground-soft)" }}>Certificado digital, teste/produção e descrição da mensalidade.</span>
+        </span>
+        <span aria-hidden="true" style={{ color: "var(--foreground-soft)" }}>›</span>
+      </Link>
 
       {error ? (
         <p className="placeholder-note">

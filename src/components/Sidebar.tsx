@@ -8,6 +8,7 @@ import {
   Users,
   ArrowLeftRight,
   BarChart3,
+  FileText,
   Settings,
 } from "lucide-react";
 import { logout } from "@/app/login/actions";
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/contas", label: "Contas", icon: Wallet },
   { href: "/dashboard/clientes", label: "Clientes", icon: Users },
   { href: "/dashboard/lancamentos", label: "Lançamentos", icon: ArrowLeftRight },
+  { href: "/dashboard/notas", label: "Notas fiscais", icon: FileText },
   { href: "/dashboard/relatorios", label: "Relatórios", icon: BarChart3 },
   { href: "/dashboard/configuracoes", label: "Configurações", icon: Settings },
 ];
